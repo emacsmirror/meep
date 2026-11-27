@@ -34,7 +34,7 @@ def patch_help_test(emacs_output: str) -> str:
     def key_replace_quote_to_rst(m: re.Match[str]) -> str:
         return "``{:s}``".format(m.group(2))
 
-    # Allow for quoted properties with optional leading `:`.
+    # Allow for quoted properties with optional leading `:` (need for quoted keywords).
     # `#', `;' & `!' admit delimiter examples such as `#;' & `*!' - left
     # unconverted, their `*' opens an RST emphasis that never closes.
     emacs_output = re.sub(
@@ -42,12 +42,12 @@ def patch_help_test(emacs_output: str) -> str:
         key_replace_quote_to_rst, emacs_output,
     )
 
-    # Allow for quoted properties `symbol'.
+    # Allow for quoted properties `symbol' with optional leading `:`.
     # For some reason some of these are converted to unicode quotes but others not.
     # A space is allowed for quoted key sequences (`s t'); the class excludes the
     # closing quote, so a greedy match cannot run past it into an apostrophe.
     emacs_output = re.sub(
-        "(`)([\\w\\-*#;! ]+)(')",
+        "(`)(:?[\\w\\-*#;! ]+)(')",
         key_replace_quote_to_rst, emacs_output,
     )
 
