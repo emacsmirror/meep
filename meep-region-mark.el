@@ -45,8 +45,7 @@ gets a proper `symbol-file'."
           (push `(meep-region-mark--define-command ,kind inner) forms))
         (push `(meep-region-mark--define-command ,kind outer) forms)))
     `(progn
-       ,@
-       (nreverse forms))))
+       ,@(nreverse forms))))
 
 
 ;; ---------------------------------------------------------------------------

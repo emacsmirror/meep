@@ -1080,12 +1080,10 @@ instead of a clear message."
       (goto-char 4)
       (should (eolp))
       (should-not (eobp))
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state normal :command meep-char-replace)
-            "x")
-        'user-error
-        "Cannot replace at the end of the line")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state normal :command meep-char-replace)
+                                   "x")
+        'user-error "Cannot replace at the end of the line")
       ;; Buffer is unchanged.
       (should (equal text-initial (buffer-string))))))
 
@@ -3658,11 +3656,9 @@ Verifies: error is signaled, buffer unchanged, `kill-ring' empty."
       (emacs-lisp-mode)
       (bray-mode 1)
       ;; Attempt cut with no prior motion or selection.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state normal :command meep-clipboard-killring-cut))
-        'user-error
-        "No mark set")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state normal :command meep-clipboard-killring-cut))
+        'user-error "No mark set")
       ;; Kill-ring should remain empty.
       (should (null kill-ring))
       ;; Buffer should be unchanged.
@@ -3678,11 +3674,9 @@ Verifies: error is signaled, `kill-ring' remains empty."
       (emacs-lisp-mode)
       (bray-mode 1)
       ;; Attempt copy with no prior motion or selection.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state normal :command meep-clipboard-killring-copy))
-        'user-error
-        "No mark set")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state normal :command meep-clipboard-killring-copy))
+        'user-error "No mark set")
       ;; Kill-ring should remain empty.
       (should (null kill-ring)))))
 
@@ -5413,11 +5407,9 @@ Verifies: error signaled for overlapping regions, buffer unchanged."
         [?\C-u ?5]
         '(:state visual :command meep-move-char-next))
       ;; Attempt swap with overlapping regions.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state visual :command meep-region-swap))
-        'user-error
-        "Region swap unsupported for overlapping regions")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state visual :command meep-region-swap))
+        'user-error "Region swap unsupported for overlapping regions")
       (should (equal text-initial (buffer-string))))))
 
 (ert-deftest region-swap-error-insufficient-lines ()
@@ -5447,11 +5439,9 @@ Verifies: error signaled when implied region would extend past buffer end."
       (simulate-input-for-meep
         '(:state normal :command meep-move-line-beginning))
       ;; Attempt swap with implied region.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state normal :command meep-region-swap))
-        'user-error
-        "Region swap failed, expected 2 line(s) after the point")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state normal :command meep-region-swap))
+        'user-error "Region swap failed, expected 2 line(s) after the point")
       (should (equal text-initial (buffer-string))))))
 
 (ert-deftest region-swap-error-rectangle-line-mismatch ()
@@ -5489,11 +5479,9 @@ Verifies: error signaled for line count mismatch."
         [?\C-u ?2]
         '(:state visual :command meep-move-line-next))
       ;; Attempt swap with mismatched line counts.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state visual :command meep-region-swap))
-        'user-error
-        "Rectangle line count mismatch (3 and 2)")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state visual :command meep-region-swap))
+        'user-error "Rectangle line count mismatch (3 and 2)")
       (should (equal text-initial (buffer-string))))))
 
 (ert-deftest region-swap-error-rectangle-secondary-line-mismatch ()
@@ -5531,11 +5519,9 @@ span between the secondarys corners."
       (simulate-input-for-meep
         [?\C-u ?2]
         '(:state visual :command meep-move-char-next))
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state visual :command meep-region-swap))
-        'user-error
-        "Rectangle line count mismatch (1 and 2)")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state visual :command meep-region-swap))
+        'user-error "Rectangle line count mismatch (1 and 2)")
       (should (equal text-initial (buffer-string))))))
 
 (ert-deftest region-swap-rectangle-secondary-char-region ()
@@ -5616,11 +5602,9 @@ Verifies: error signaled for overlapping rectangle regions."
         '(:state visual :command meep-move-char-next)
         '(:state visual :command meep-move-line-next))
       ;; Attempt swap with overlapping rectangles.
-      (should-error-with-message
-          (simulate-input-for-meep
-            '(:state visual :command meep-region-swap))
-        'user-error
-        "Region swap unsupported for overlapping (rectangle) regions")
+      (should-error-with-message (simulate-input-for-meep
+                                   '(:state visual :command meep-region-swap))
+        'user-error "Region swap unsupported for overlapping (rectangle) regions")
       (should (equal text-initial (buffer-string))))))
 
 (ert-deftest region-swap-contiguous-explicit-short-to-long ()
@@ -20659,15 +20643,9 @@ Messages should be captured and not displayed."
 (ert-deftest should-error-with-message-basic ()
   "Verify should-error-with-message validates error messages."
   ;; Test with matching message.
-  (should-error-with-message
-      (error "Expected error message")
-    'error
-    "Expected error message")
+  (should-error-with-message (error "Expected error message") 'error "Expected error message")
   ;; Test with user-error type.
-  (should-error-with-message
-      (user-error "User error message")
-    'user-error
-    "User error message"))
+  (should-error-with-message (user-error "User error message") 'user-error "User error message"))
 
 (ert-deftest indent-rigidly-shift-left-with-existing-indent ()
   "Shift an indented line further left using `meep-indent-rigidly'.
@@ -20787,11 +20765,9 @@ when a region is already active."
       (simulate-input-for-meep
         '(:state normal :command meep-move-line-next))
       (should (equal '(2 . 0) (meep-test-point-line-column)))
-      (should-error-with-message
-          (simulate-input
-            [?\t])
-        'user-error
-        "The line is empty"))))
+      (should-error-with-message (simulate-input
+                                   [?\t])
+        'user-error "The line is empty"))))
 
 (ert-deftest indent-rigidly-shift-line-mid-column ()
   "Shift a line right when the cursor is mid-line.
@@ -20895,11 +20871,9 @@ a nested command loop such as jumping to a register holding a macro."
       (text-mode)
       (bray-mode 1)
       (setq last-command nil)
-      (should-error-with-message
-          (simulate-input-for-meep
-            "5")
-        'user-error
-        "No command to repeat")
+      (should-error-with-message (simulate-input-for-meep
+                                   "5")
+        'user-error "No command to repeat")
       ;; Buffer and point are unchanged.
       (should (equal text-initial (buffer-string)))
       (should (equal '(1 . 0) (meep-test-point-line-column))))))
@@ -21153,10 +21127,7 @@ Verifies: `C-x z' inserts a second time instead of re-entering the keypad."
   (let* ((fn
           ;; NOTE: `eval' keeps this interpreted, a byte-compiled function
           ;; fails `interpreted-function-p' and takes the other code-path.
-          (eval '(lambda ()
-                   (interactive)
-                   (insert "X"))
-                t))
+          (eval '(lambda () (interactive) (insert "X")) t))
          (key (kbd "C-t"))
          (binding-init (global-key-binding key))
          ;; NOTE: the text after point gives the trailing `l' somewhere to move,
